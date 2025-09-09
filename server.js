@@ -13,10 +13,10 @@ app.listen(process.env.PORT, () => {
 
 //koleksiyona kaydedilecek belgelerin özelliklerini belirle
 
-const userSchema = new mongoose.Schema({
-  name: String,
-  age: Number,
-});
+// const userSchema = new mongoose.Schema({
+//   name: String,
+//   age: Number,
+// });
 
 //CRUD operasyonları için kullanılan Schema olustur
 
