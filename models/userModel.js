@@ -1,5 +1,7 @@
 const { Schema, model } = require("mongoose");
 const validator = require("validator");
+
+const bcrypt = require("bcrypt");
 //kullanıcı sema
 const userSchema = new Schema({
   name: {
@@ -25,6 +27,7 @@ const userSchema = new Schema({
     type: Boolean,
     default: true,
   },
+  passChangedAt: Date,
   password: {
     type: String,
     required: [true, "Kullanıcı şifre değerine sahip olmalıdır"],
@@ -45,6 +48,27 @@ const userSchema = new Schema({
       message: "Onay şifreniz eşleşmiyor",
     },
   },
+});
+
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password") || this.isNew) return next();
+
+  this.passChangedAt = Date.now() - 1000;
+});
+
+//veritabanına user i kayıt etmeden önce
+//password alanını hash /saltla
+//passwordConfirm alanını kaldır
+
+userSchema.pre("save", async function (next) {
+  //daha önce paralo hashlendiyse adımları atla
+  if (!this.isModified("password")) return next();
+
+  this.password = await bcrypt.hash(this.password, 12);
+
+  this.passwordConfirm = undefined;
+
+  next();
 });
 
 //kullanıcı modeli
